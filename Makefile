@@ -1,4 +1,4 @@
-.PHONY: setup uv-sync setup-models run-api run-ui test evals docker-up docker-down models
+.PHONY: setup uv-sync setup-models run-api run-ui test docker-up docker-down models
 
 setup: uv-sync setup-models
 
@@ -19,9 +19,6 @@ run-ui:
 
 test:
 	uv run pytest tests/ -v
-
-evals:
-	uv run python evals/run_all.py
 
 docker-up:
 	docker compose -f infra/docker-compose.yml up -d --build

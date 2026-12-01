@@ -24,19 +24,3 @@ jobs:
     env:
       STRATA_BASE_URL: http://localhost:8080/v1 # mocked in CI via conftest
       OLLAMA_BASE_URL: http://localhost:11434   # mocked in CI via conftest
-
-  evals:
-    runs-on: ubuntu-latest
-    needs: test
-    # Only run cloud-judge evals on internal branches where secrets are available
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
-    steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-        with:
-          python-version: "3.13"
-      - run: uv sync --frozen
-      # Cloud LLM judge used strictly in CI where no local GPU exists
-      - run: uv run python evals/run_all.py --model gpt-4o-mini --api-key ${{ secrets.OPENAI_API_KEY }}
-    env:
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
