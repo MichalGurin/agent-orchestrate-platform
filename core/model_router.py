@@ -36,7 +36,7 @@ def get_langchain_llm(
             base_url=os.getenv("STRATA_BASE_URL", "http://strata:8080/v1"),
             api_key=SecretStr(os.getenv("STRATA_API_KEY", "strata-local")),
             temperature=temperature,
-            max_tokens=12288,
+            max_completion_tokens=12288,
             timeout=900.0,
             max_retries=2,
         )
@@ -67,4 +67,3 @@ def get_crewai_llm(task_type: str, temperature: float = 0.2) -> CrewLLM:
         base_url=os.getenv("OLLAMA_BASE_URL", "http://ollama:11434"),
         temperature=temperature,
     )
-

@@ -37,6 +37,7 @@ def test_get_langchain_llm_routes_heavy_task_to_strata(monkeypatch: pytest.Monke
     assert llm.model == "Qwen3.8-Flash-Next"
     assert llm.openai_api_base == "http://strata:8080/v1"
     assert llm.temperature == 0.0
+    assert llm.max_tokens == 12288
     assert llm.max_retries == 2
 
 
