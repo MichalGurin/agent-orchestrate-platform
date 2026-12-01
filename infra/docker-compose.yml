@@ -1,0 +1,131 @@
+services:
+  strata:
+    image: ghcr.io/niko1221/strata:latest-cuda13
+    container_name: strata
+    ports:
+      - "8080:8080"
+    volumes:
+      - strata_data:/data
+      - ${STRATA_MODELS_DIR:-../models}:/models
+    environment:
+      - FAMILY=qwen
+      - MODEL=${STRATA_MODEL_SIZE:-IQ3_XXS}
+      - MODEL_PATH=/models
+      - CONTEXT=${STRATA_CONTEXT_LENGTH:-16384}
+      - API_KEY=${STRATA_API_KEY:?Set STRATA_API_KEY in .env}
+      - GPU=0
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    shm_size: "16gb"
+    stop_grace_period: 2m
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0"]
+              capabilities: [gpu]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/8080'"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    entrypoint: ["/bin/sh", "-c", "ollama serve & sleep 5 && ollama pull ${OLLAMA_MODEL_LIGHT:-qwen3.5:9b} && ollama run ${OLLAMA_MODEL_LIGHT:-qwen3.5:9b} '' && wait"]
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+      - OLLAMA_MAX_LOADED_MODELS=1
+      - OLLAMA_NUM_PARALLEL=1
+      - OLLAMA_FLASH_ATTENTION=1
+      - OLLAMA_KV_CACHE_TYPE=q8_0
+      - OLLAMA_KEEP_ALIVE=30m
+      - OLLAMA_CONTEXT_LENGTH=16384
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["1"]
+              capabilities: [gpu]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: agent_platform
+      POSTGRES_USER: agent
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agent"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    command: ["uv", "run", "uvicorn", "ui.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+    environment:
+      - STRATA_BASE_URL=http://strata:8080/v1
+      - STRATA_MODEL=${STRATA_MODEL:-Qwen3.8-Flash-Next}
+      - STRATA_API_KEY=${STRATA_API_KEY:?Set STRATA_API_KEY in .env}
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - OLLAMA_MODEL_LIGHT=${OLLAMA_MODEL_LIGHT:-qwen3.5:9b}
+      - DATABASE_URL=postgresql://agent:${DB_PASSWORD:?Set DB_PASSWORD in .env}@postgres:5432/agent_platform
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+      - TAVILY_API_KEY=${TAVILY_API_KEY:-}
+      - OPENAI_API_KEY=${STRATA_API_KEY:?Set STRATA_API_KEY in .env}
+      - LANGCHAIN_TRACING_V2=false
+      - SANDBOX_ROOT=/app/output/sandbox
+    depends_on:
+      strata:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ../output:/app/output
+    restart: unless-stopped
+
+  ui:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    command: ["uv", "run", "streamlit", "run", "ui/dashboard.py", "--server.port", "8501", "--server.address", "0.0.0.0"]
+    ports:
+      - "8501:8501"
+    environment:
+      - PYTHONPATH=/app
+      - API_BASE_URL=http://api:8000
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  strata_data:
+  ollama_models:
+  pg_data:

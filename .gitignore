@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Env & secrets
+.env*
+!.env.example
+*.pem
+*.key
+.secrets/
+credentials.json
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Local inference artifacts
+models/
+/output/
+
+# Project documentation
+project-specification.txt
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
