@@ -170,7 +170,7 @@ make docker-down  # stop the stack
 ### Local development (without Docker)
 
 ```bash
-make setup      # uv python install 3.13 + uv sync
+make setup      # uv python install 3.13 + uv sync --extra dev
 make test       # run the test suite
 make run-api   # uv run uvicorn ui.api:app --reload --port 8000
 make run-ui     # uv run streamlit run ui/dashboard.py --server.port 8501
@@ -185,7 +185,7 @@ real credentials.
 ## Development
 
 ```bash
-make setup        # uv python install 3.13 + uv sync
+make setup        # uv python install 3.13 + uv sync --extra dev
 make test        # run the test suite
 make docker-up   # start strata, ollama, postgres, api, ui
 ```

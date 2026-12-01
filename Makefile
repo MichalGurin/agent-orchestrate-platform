@@ -4,7 +4,7 @@ setup: uv-sync setup-models
 
 uv-sync:
 	uv python install 3.13
-	uv sync
+	uv sync --extra dev
 
 setup-models:
 	mkdir -p models

@@ -9,7 +9,7 @@
 ## Local development
 
 ```bash
-make setup        # uv python install 3.13 + uv sync
+make setup        # uv python install 3.13 + uv sync --extra dev
 make test        # run the test suite
 make docker-up   # start strata, ollama, postgres, api, ui
 ```
