@@ -19,6 +19,16 @@ def _state(**overrides: object) -> dict:
     return base
 
 
+def test_prepare_approval_records_the_pause_before_the_gate_interrupts() -> None:
+    result = hitl.prepare_approval(_state(status="running"))
+    assert result == {"status": "awaiting_approval"}
+
+
+def test_prepare_approval_keeps_failed_runs_failed() -> None:
+    result = hitl.prepare_approval(_state(status="failed"))
+    assert result == {"status": "failed"}
+
+
 def test_failed_status_short_circuits_to_reject_without_interrupt(monkeypatch) -> None:
     def _fail(*args, **kwargs):
         raise AssertionError("interrupt() must not be called for failed runs")

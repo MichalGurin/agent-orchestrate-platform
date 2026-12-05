@@ -57,3 +57,31 @@ def test_get_crewai_llm_routes_heavy_task_to_strata(monkeypatch: pytest.MonkeyPa
     assert llm.model == "Qwen3.8-Flash-Next"
     assert llm.api_key == "strata-local"
     assert llm.temperature == 0.2
+
+
+def test_get_crewai_llm_routes_light_task_to_ollama(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OLLAMA_BASE_URL", "http://ollama:11434")
+    llm = model_router.get_crewai_llm("seo", temperature=0.5)
+    # CrewLLM strips the litellm provider prefix and appends /v1 to the base URL.
+    assert llm.model == "qwen3.5:9b"
+    assert str(llm.base_url) == "http://ollama:11434/v1"
+    assert llm.temperature == 0.5
+
+
+def test_get_crewai_llm_honours_env_overrides(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("STRATA_MODEL", "Qwen3.8-Flash-Next-32B")
+    monkeypatch.setenv("STRATA_BASE_URL", "http://strata-alt:8080/v1")
+    monkeypatch.setenv("STRATA_API_KEY", "secret-key")
+    llm = model_router.get_crewai_llm("planner")
+    assert llm.model == "Qwen3.8-Flash-Next-32B"
+    assert llm.base_url == "http://strata-alt:8080/v1"
+    assert llm.api_key == "secret-key"
+    assert llm.temperature == 0.2  # default
+
+
+def test_get_crewai_llm_light_env_override(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OLLAMA_MODEL_LIGHT", "qwen3.5:7b")
+    monkeypatch.setenv("OLLAMA_BASE_URL", "http://ollama-alt:11434")
+    llm = model_router.get_crewai_llm("formatter")
+    assert llm.model == "qwen3.5:7b"
+    assert str(llm.base_url) == "http://ollama-alt:11434/v1"

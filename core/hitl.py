@@ -9,6 +9,18 @@ from core.state import PlatformState
 GLOBAL_MAX_ITERATIONS = 10
 
 
+def prepare_approval(state: PlatformState) -> dict[str, Any]:
+    """Commit the review pause to the checkpoint before the gate suspends the run.
+
+    ``interrupt()`` stops the node before any of its updates are applied, so the pause has
+    to be recorded by the node that runs *before* the gate. Without it the checkpoint keeps
+    reporting ``running`` and clients never learn that a human decision is required.
+    """
+    if state.get("status") == "failed":
+        return {"status": "failed"}
+    return {"status": "awaiting_approval"}
+
+
 def approval_gate(state: PlatformState) -> dict[str, Any]:
     """Block execution before PR creation or publishing until human reviews."""
     if state.get("status") == "failed":

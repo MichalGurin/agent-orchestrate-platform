@@ -72,13 +72,12 @@ async def list_tools() -> list[Tool]:
 async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
     """Dispatch a tool call to the platform tool implementations."""
 
-    async def _web_search(query: str) -> str:
-        return str(WebSearchTool().run(query))
-
+    # All platform tools are synchronous; dispatching them inline avoids
+    # returning un-awaited coroutines from the MCP response.
     dispatch: dict[str, Any] = {
         "github_create_pr": lambda a: github_create_pr(**a),
         "github_read_file": lambda a: github_read_file(**a),
-        "web_search": lambda a: _web_search(**a),
+        "web_search": lambda a: WebSearchTool().invoke(a),
         "publish_markdown": lambda a: publish_markdown(**a),
     }
     if name not in dispatch:
