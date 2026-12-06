@@ -154,6 +154,20 @@ def test_run_pauses_awaiting_approval_and_keeps_its_queue(client: TestClient) ->
     assert task_id in api._task_queues
 
 
+def test_task_status_is_running_while_approval_resume_is_pending(client: TestClient) -> None:
+    """Do not advertise the old approval gate while its decision is executing."""
+    task_id = _create_task(client)
+    _wait_for_status(client, task_id, "awaiting_approval")
+    api._pending_resumes.add(task_id)
+    try:
+        response = client.get(f"/tasks/{task_id}")
+    finally:
+        api._pending_resumes.discard(task_id)
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "running"
+
+
 def test_approval_resumes_the_interrupted_run(client: TestClient) -> None:
     """Regression: update_state() alone never re-runs the interrupted node."""
     task_id = _create_task(client)

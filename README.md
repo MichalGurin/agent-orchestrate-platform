@@ -170,7 +170,7 @@ make docker-down  # stop the stack
 ### Local development (without Docker)
 
 ```bash
-make setup      # uv python install 3.13 + uv sync --extra dev
+make setup      # install Python deps; start Strata Qwen4 Compact + Ollama
 make test       # run the test suite
 make run-api   # uv run uvicorn ui.api:app --reload --port 8000
 make run-ui     # uv run streamlit run ui/dashboard.py --server.port 8501
@@ -178,14 +178,15 @@ make run-ui     # uv run streamlit run ui/dashboard.py --server.port 8501
 
 ### Configuration
 
-Copy `.env.example` to `.env`, replace the local API key and database password placeholders,
-and add GitHub or search credentials only if needed. `.env` is ignored by Git; never commit
-real credentials.
+Make targets use `.env` when present, otherwise they fall back to `.env.example`. For a
+personal configuration, copy the example to `.env` and replace the local API key and database
+password placeholders. Add GitHub or search credentials only if needed. `.env` is ignored by
+Git; never commit real credentials.
 
 ## Development
 
 ```bash
-make setup        # uv python install 3.13 + uv sync --extra dev
+make setup        # install Python deps; start Strata Qwen4 Compact + Ollama
 make test        # run the test suite
 make docker-up   # start strata, ollama, postgres, api, ui
 ```

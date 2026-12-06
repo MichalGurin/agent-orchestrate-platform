@@ -19,7 +19,7 @@ def test_is_heavy_task_classifies_known_heavy_tasks() -> None:
 def test_get_model_name_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("STRATA_MODEL", raising=False)
     monkeypatch.delenv("OLLAMA_MODEL_LIGHT", raising=False)
-    assert model_router.get_model_name("coder") == "Qwen3.8-Flash-Next"
+    assert model_router.get_model_name("coder") == "qwen4-35b-a3b-compact"
     assert model_router.get_model_name("router") == "qwen3.5:9b"
 
 
@@ -34,7 +34,7 @@ def test_get_langchain_llm_routes_heavy_task_to_strata(monkeypatch: pytest.Monke
     monkeypatch.setenv("STRATA_BASE_URL", "http://strata:8080/v1")
     llm = model_router.get_langchain_llm("coder")
     assert isinstance(llm, ChatOpenAI)
-    assert llm.model == "Qwen3.8-Flash-Next"
+    assert llm.model == "qwen4-35b-a3b-compact"
     assert llm.openai_api_base == "http://strata:8080/v1"
     assert llm.temperature == 0.0
     assert llm.max_tokens == 12288
@@ -54,7 +54,7 @@ def test_get_langchain_llm_routes_light_task_to_ollama(monkeypatch: pytest.Monke
 def test_get_crewai_llm_routes_heavy_task_to_strata(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("STRATA_BASE_URL", "http://strata:8080/v1")
     llm = model_router.get_crewai_llm("editor", temperature=0.2)
-    assert llm.model == "Qwen3.8-Flash-Next"
+    assert llm.model == "qwen4-35b-a3b-compact"
     assert llm.api_key == "strata-local"
     assert llm.temperature == 0.2
 

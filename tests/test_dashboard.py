@@ -311,6 +311,29 @@ def test_dashboard_submits_approve_decision(monkeypatch: pytest.MonkeyPatch) -> 
     assert any("Pull request created" in s.value for s in at.success)
 
 
+def test_dashboard_handles_already_resuming_approval(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def handler(method: str, url: str, data: Any) -> dict[str, Any]:
+        if method == "POST":
+            raise urllib.error.HTTPError(url, 409, "Conflict", None, None)
+        return COMPLETED_TASK
+
+    at, fake = _run_app(
+        monkeypatch,
+        handler,
+        session_state={"task_id": "task-gate", "task": APPROVAL_TASK},
+    )
+    submit = next(b for b in at.button if b.label == "Submit decision")
+    submit.click()
+    at.run()
+
+    assert not at.exception
+    assert any("already being processed" in i.value for i in at.info)
+    assert len([c for c in fake.calls if c[1].endswith("/approval")]) == 1
+    assert any("Article published" in s.value for s in at.success)
+
+
 def test_dashboard_renders_results_and_cost_when_completed(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

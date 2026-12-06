@@ -1,5 +1,8 @@
 .PHONY: setup uv-sync setup-models run-api run-ui test docker-up docker-down models
 
+COMPOSE_ENV_FILE ?= $(if $(wildcard .env),.env,.env.example)
+COMPOSE = docker compose --env-file $(COMPOSE_ENV_FILE) -f infra/docker-compose.yml
+
 setup: uv-sync setup-models
 
 uv-sync:
@@ -7,9 +10,7 @@ uv-sync:
 	uv sync --extra dev
 
 setup-models:
-	mkdir -p models
-	uv run huggingface-cli download Qwen/Qwen3.8-Flash-Next-GGUF --include "IQ4_XS.gguf" --local-dir models/
-	docker compose -f infra/docker-compose.yml exec ollama ollama pull qwen3.5:9b
+	$(COMPOSE) up -d strata ollama
 
 run-api:
 	uv run uvicorn ui.api:app --reload --port 8000
@@ -21,13 +22,13 @@ test:
 	uv run pytest tests/ -v
 
 docker-up:
-	docker compose -f infra/docker-compose.yml up -d --build
+	$(COMPOSE) up -d --build
 
 docker-down:
-	docker compose -f infra/docker-compose.yml down
+	$(COMPOSE) down
 
 models:
 	@echo "--- Strata (GPU 0) ---"
 	curl -s http://localhost:8080/v1/models
 	@echo "\n--- Ollama (GPU 1) ---"
-	docker compose -f infra/docker-compose.yml exec ollama ollama list
+	$(COMPOSE) exec ollama ollama list

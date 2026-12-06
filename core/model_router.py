@@ -20,7 +20,7 @@ def is_heavy_task(task_type: str) -> bool:
 def get_model_name(task_type: str) -> str:
     """Return the concrete model name for the requested task type."""
     if is_heavy_task(task_type):
-        return os.getenv("STRATA_MODEL", "Qwen3.8-Flash-Next")
+        return os.getenv("STRATA_MODEL", "qwen4-35b-a3b-compact")
     return os.getenv("OLLAMA_MODEL_LIGHT", "qwen3.5:9b")
 
 

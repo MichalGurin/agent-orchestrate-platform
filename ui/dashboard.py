@@ -39,11 +39,16 @@ def get_task(task_id: str) -> dict[str, Any]:
 
 def submit_approval(task_id: str, decision: str, feedback: str | None) -> dict[str, Any]:
     """Submit a human approval / rejection / modification decision."""
-    return _api_request(
-        "POST",
-        f"/tasks/{task_id}/approval",
-        {"decision": decision, "feedback": feedback},
-    )
+    try:
+        return _api_request(
+            "POST",
+            f"/tasks/{task_id}/approval",
+            {"decision": decision, "feedback": feedback},
+        )
+    except urllib.error.HTTPError as exc:
+        if exc.code != 409:
+            raise
+        return {"task_id": task_id, "status": "running", "conflict": True}
 
 
 def main() -> None:
@@ -82,10 +87,14 @@ def main() -> None:
         decision = st.radio("Human decision", ["approve", "reject", "modify"], key="approval_decision")
         feedback = st.text_area("Reviewer feedback", key="approval_feedback") if decision == "modify" else None
         if st.button("Submit decision"):
-            submit_approval(task_id, decision, feedback)
+            approval_result = submit_approval(task_id, decision, feedback)
             task = get_task(task_id)
             st.session_state.task = task
-            st.rerun()
+            status = str(task.get("status") or approval_result.get("status") or "running")
+            if approval_result.get("conflict"):
+                st.info("Your decision is already being processed or approval is no longer available.")
+            else:
+                st.rerun()
 
     if status == "completed":
         render_results(task)

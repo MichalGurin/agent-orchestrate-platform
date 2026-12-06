@@ -77,7 +77,7 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
     dispatch: dict[str, Any] = {
         "github_create_pr": lambda a: github_create_pr(**a),
         "github_read_file": lambda a: github_read_file(**a),
-        "web_search": lambda a: WebSearchTool().invoke(a),
+        "web_search": lambda a: WebSearchTool().run(**a),
         "publish_markdown": lambda a: publish_markdown(**a),
     }
     if name not in dispatch:

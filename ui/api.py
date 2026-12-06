@@ -222,9 +222,16 @@ async def get_task(task_id: str) -> TaskResponse:
     graph = get_graph()
     snapshot = await graph.aget_state({"configurable": {"thread_id": task_id}})
     values: dict[str, Any] = dict(snapshot.values) if snapshot is not None else {}
+    status = str(values.get("status") or "pending")
+    if (
+        status == "awaiting_approval"
+        and snapshot is not None
+        and (task_id in _pending_resumes or not snapshot.interrupts)
+    ):
+        status = "running"
     return TaskResponse(
         task_id=task_id,
-        status=str(values.get("status") or "pending"),
+        status=status,
         task_type=values.get("task_type"),
         pr_url=values.get("pr_url"),
         published_path=values.get("published_path"),

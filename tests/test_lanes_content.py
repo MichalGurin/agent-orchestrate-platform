@@ -210,6 +210,21 @@ def test_build_content_crew_assembles_four_agents_and_tasks(
     assert len(built_tasks) == 4
 
 
+def test_search_tool_is_accepted_by_crewai_agent() -> None:
+    """The researcher tool must use CrewAI's BaseTool schema, not LangChain's."""
+    from crewai import Agent
+
+    from tools.search_tools import crew_search_tool
+
+    agent = Agent(
+        role="Researcher",
+        goal="Research the requested topic",
+        backstory="Gather factual information from reliable sources.",
+        tools=[crew_search_tool],
+    )
+    assert agent.tools == [crew_search_tool]
+
+
 def test_content_task_factories_bind_prompts_and_schemas() -> None:
     """Direct unit tests for the crew task factories."""
     from crewai import Task

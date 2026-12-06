@@ -2,8 +2,13 @@
 
 import os
 
-from langchain_core.tools import BaseTool
+from crewai.tools import BaseTool
+from pydantic import BaseModel, Field
 from tavily import TavilyClient
+
+
+class WebSearchInput(BaseModel):
+    query: str = Field(description="The search query to look up on the web.")
 
 
 def _duckduckgo_fallback(query: str) -> str:
@@ -18,6 +23,7 @@ def _duckduckgo_fallback(query: str) -> str:
 class WebSearchTool(BaseTool):
     """Web search tool backed by Tavily with a DuckDuckGo fallback."""
 
+    args_schema: type[BaseModel] = WebSearchInput
     name: str = "web_search"
     description: str = "Search the web for information and return relevant results."
 

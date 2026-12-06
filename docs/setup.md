@@ -9,20 +9,21 @@
 ## Local development
 
 ```bash
-make setup        # uv python install 3.13 + uv sync --extra dev
+make setup        # install Python deps; start Strata Qwen4 Compact + Ollama
 make test        # run the test suite
 make docker-up   # start strata, ollama, postgres, api, ui
 ```
 
 ## Configuration
 
-Copy `.env.example` to `.env` and fill in the inference backends, database, GitHub and
-search credentials. Secrets are never committed (see `.gitignore`).
+Make targets use `.env` when present, otherwise they fall back to `.env.example`. For a
+personal configuration, copy the example to `.env` and fill in the inference backends,
+database, GitHub and search credentials. Secrets are never committed (see `.gitignore`).
 
 ## Running the stack
 
 ```bash
-docker compose -f infra/docker-compose.yml up -d --build
+make docker-up
 ```
 
 - API: http://localhost:8000 (docs: /docs, health: /health)

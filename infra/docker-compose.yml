@@ -1,17 +1,15 @@
 services:
   strata:
-    image: ghcr.io/niko1221/strata:latest-cuda13
+    image: ghcr.io/niko1221/strata:0.2.27-cuda13
     container_name: strata
     ports:
       - "8080:8080"
     volumes:
-      - strata_data:/data
-      - ${STRATA_MODELS_DIR:-../models}:/models
+      - ${STRATA_DATA_DIR:-../models/strata-data}:/data
     environment:
-      - FAMILY=qwen
-      - MODEL=${STRATA_MODEL_SIZE:-IQ3_XXS}
-      - MODEL_PATH=/models
-      - CONTEXT=${STRATA_CONTEXT_LENGTH:-16384}
+      - FAMILY=qwen4-35b-a3b
+      - MODEL=${STRATA_MODEL_SIZE:-Compact}
+      - CONTEXT=${STRATA_CONTEXT_LENGTH:-32384}
       - API_KEY=${STRATA_API_KEY:?Set STRATA_API_KEY in .env}
       - GPU=0
     ulimits:
@@ -33,7 +31,7 @@ services:
       interval: 15s
       timeout: 5s
       retries: 10
-      start_period: 60s
+      start_period: 45m
 
   ollama:
     image: ollama/ollama:latest
@@ -90,7 +88,7 @@ services:
       - "8000:8000"
     environment:
       - STRATA_BASE_URL=http://strata:8080/v1
-      - STRATA_MODEL=${STRATA_MODEL:-Qwen3.8-Flash-Next}
+      - STRATA_MODEL=${STRATA_MODEL:-qwen4-35b-a3b-compact}
       - STRATA_API_KEY=${STRATA_API_KEY:?Set STRATA_API_KEY in .env}
       - OLLAMA_BASE_URL=http://ollama:11434
       - OLLAMA_MODEL_LIGHT=${OLLAMA_MODEL_LIGHT:-qwen3.5:9b}
@@ -126,6 +124,5 @@ services:
     restart: unless-stopped
 
 volumes:
-  strata_data:
   ollama_models:
   pg_data:
